@@ -18,3 +18,25 @@ jobs:
         with:
           name: cucumber-report
           path: target/cucumber-report.html
+
+  image:
+    needs: tests
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/nourelhoudachoukri-star/uniflow:${{ github.sha }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Construire l'image
+        run: docker build -t "$IMAGE" .
+      - name: Scanner avec Trivy
+        run: docker run --rm -v /var/run/docker.sock:/var/run/docker.sock aquasec/trivy:0.69.3 image --severity HIGH,CRITICAL "$IMAGE"
+      - name: Publier sur GHCR
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          docker push "$IMAGE"
