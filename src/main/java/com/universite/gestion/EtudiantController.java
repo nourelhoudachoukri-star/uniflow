@@ -11,7 +11,8 @@ public class EtudiantController {
     private final EtudiantRepository repo;
     public EtudiantController(EtudiantRepository repo) { this.repo = repo; }
 
-    @GetMapping public List<Etudiant> liste(@RequestParam(defaultValue = "") String nom) { return repo.findByNomContainingIgnoreCase(nom); }
+    @GetMapping public List<Etudiant> liste(@RequestParam(defaultValue = "") String nom,
+                                            @RequestParam(defaultValue = "") String formation) { return repo.rechercher(nom, formation); }
 
     @GetMapping("/{id}") public Etudiant un(@PathVariable Long id) {
         return repo.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
@@ -25,4 +26,3 @@ public class EtudiantController {
     @DeleteMapping("/{id}") @ResponseStatus(HttpStatus.NO_CONTENT)
     public void supprimer(@PathVariable Long id) { repo.delete(un(id)); }
 }
-
