@@ -1,1 +1,1 @@
-# UniFlow
+# UniFlow - Application universitaire
