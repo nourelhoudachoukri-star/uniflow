@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><title>UniFlow</title></head><body>
+<h1>UniFlow - Etudiants</h1>
+<form id="f"><input id="nom" placeholder="Nom"><input id="email" placeholder="Email"><button id="ajouter">Ajouter</button></form>
+<p id="message"></p><ul id="liste"></ul>
+<script>
+const $ = i => document.getElementById(i);
+async function charger() {
+  const l = await (await fetch("/api/etudiants")).json();
+  $("liste").replaceChildren(...l.map(e => { const li = document.createElement("li"); li.textContent = e.nom + " (" + e.email + ")"; return li; }));
+}
+$("f").onsubmit = async ev => {
+  ev.preventDefault(); $("message").textContent = "";
+  const r = await fetch("/api/etudiants", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ nom: $("nom").value, email: $("email").value }) });
+  if (r.ok) { $("f").reset(); charger(); } else $("message").textContent = (await r.json()).message;
+};
+charger();
+</script></body></html>
